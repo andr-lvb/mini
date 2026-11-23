@@ -46,11 +46,19 @@ def check_variables(tree):
             # Проверяем выражение
             check_expression(node.children[0])
 
+        elif node.kind == 'set_index':
+
+            check_expression(node.children[0])
+            check_expression(node.children[1])
+
+
+
 
         # Вывод
         elif node.kind == 'print':
 
             check_expression(node.children[0])
+
 
         #
         elif node.kind == 'if':
@@ -71,6 +79,23 @@ def check_variables(tree):
 
                     # Проверяем команды внутри блока
                     check_block(branch.children[0])
+
+        elif node.kind == 'loop':
+            condition, block = node.children
+
+            check_expression(condition)
+            check_block(block)
+
+
+        elif node.kind == 'repeat':
+            init, condition, step, block = node.children
+
+            check_statement(init)
+            check_expression(condition)
+
+            check_block(block)
+            check_statement(step)
+
 
     # Проверяем все команды
     for node in tree.children:

@@ -38,9 +38,28 @@ def emitter(tree):
 
             commands.append(f'{i}while {expression}:')
 
-
             for new_command in block.children:
                 generator_command(new_command, level + 1)
+
+
+        elif node.kind == 'repeat':
+            init,condition,step,block = node.children
+            generator_command(init, level)
+            expression = generator_expression(condition)
+            commands.append(f'{i}while {expression}:')
+            for new_command in block.children:
+                generator_command(new_command, level + 1)
+            generator_command(step, level + 1)
+
+
+        elif node.kind == 'set_index':
+            index = generator_expression(node.children[0])
+            expression = generator_expression(node.children[1])
+
+            commands.append(f'{i}{index} = {expression}')
+
+
+
     for children in tree.children:
         generator_command(children)
     return '\n'.join(commands) + '\n'
@@ -70,6 +89,22 @@ def generator_expression(node):
             expr1 = generator_expression(node.children[0])
 
             return f'({node.value} {expr1})'
+
+        if node.kind == 'array':
+            elements = []
+
+            for child in node.children:
+                elements.append(generator_expression(child))
+
+            return f"[{', '.join(elements)}]"
+
+        if node.kind == 'index':
+            array = generator_expression(node.children[0])
+            index = generator_expression(node.children[1])
+
+            return f'{array}[{index}]'
+
+
 
 
 

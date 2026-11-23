@@ -21,6 +21,9 @@ def tokenize(text):
                'also': 'ALSO',
                'or': 'OR',
                'not': 'NOT',
+               'repeat': 'REPEAT',
+               'func': 'FUNC',
+               'get': 'GET',
     }
 
     # Словарь одиночных символов
@@ -35,7 +38,10 @@ def tokenize(text):
                '/': 'DIV',
                '=': 'EQ',
                '>': 'GREATER',
-               '<': 'LESS'
+               '<': 'LESS',
+               '[':  'LSQUARE',
+               ']': 'RSQUARE',
+               ',': 'COMMA'
     }
 
     # Двухсимвольные опрераторы

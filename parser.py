@@ -1,3 +1,6 @@
+import token
+from os import name
+
 from models import *
 
 
@@ -46,6 +49,24 @@ class Parser:
 
         if token.kind == 'VARIABLE':
             name = self.take('VARIABLE').value
+            if self.current_token().kind == 'LBRACKET':
+                f = self.call_func(name)
+                self.take('SEMICOLON')
+                return Node('call_without_name', '', [f])
+            if self.current_token().kind == 'LSQUARE':
+                node = Node('variable', name)
+                while self.current_token().kind == 'LSQUARE':
+                    self.take('LSQUARE')
+                    index = self.expression()
+                    self.take('RSQUARE')
+
+                    node = Node('index', '', [node, index])
+
+                self.take('EQ')
+                expression = self.expression()
+                self.take('SEMICOLON')
+
+                return Node('set_index', '', [node, expression])
             self.take('EQ')
 
             expression = [self.expression()]
@@ -66,6 +87,17 @@ class Parser:
 
         if token.kind == 'LOOP':
             return self.loop_statement()
+
+        if token.kind == 'REPEAT':
+            return self.repeat_statement()
+
+        if token.kind == 'FUNC':
+            return self.func_statement()
+
+        if token.kind == 'GET':
+            return self.get_statement()
+
+
 
         raise SyntaxError(f'Unexpected token {token.kind} {token.value} at the beginning of statement')
 
@@ -95,7 +127,46 @@ class Parser:
 
         return Node('block','' , commands)
 
+    def func_statement(self):
+        self.take('FUNC')
 
+        name = self.take('VARIABLE').value
+
+        self.take('LBRACKET')
+
+        params = []
+        if self.current_token().kind != 'RBRACKET':
+            params.append(Node('param', self.take('VARIABLE').value))
+
+            while self.current_token().kind == 'COMMA':
+
+                self.take('COMMA')
+                params.append(Node('param', self.take('VARIABLE').value))
+
+        self.take('RBRACKET')
+
+        block = self.block()
+        return Node('func', name, [Node('params', '', params),block])
+
+
+    def call_func(self, name):
+        self.take('LBRACKET')
+        p = []
+        if self.current_token().kind != 'RBRACKET':
+            p.append(self.expression())
+
+            while self.current_token().kind == 'COMMA':
+                self.take('COMMA')
+                p.append(self.expression())
+        self.take('RBRACKET')
+        return Node('call_func', name, p)
+
+
+    def get_statement(self):
+        self.take('GET')
+        s = self.expression()
+        self.take('SEMICOLON')
+        return Node('get', '', [s])
 
     def loop_statement(self):
         self.take('LOOP')
@@ -104,6 +175,33 @@ class Parser:
         block = self.block()
 
         return Node('loop', '', [condition, block])
+
+
+
+    def repeat_statement(self):
+        self.take('REPEAT')
+        self.take('LBRACKET')
+
+        self.take('LET')
+        name = self.take('VARIABLE').value
+        self.take('EQ')
+        init = Node('let', name, [self.expression()])
+
+        self.take('SEMICOLON')
+
+        condition = self.expression()
+
+        self.take('SEMICOLON')
+
+        step_name = self.take('VARIABLE').value
+        self.take('EQ')
+        step = Node('assignment', step_name, [self.expression()])
+
+        self.take('RBRACKET')
+
+        block = self.block()
+
+        return Node('repeat', '', [init, condition, step, block])
 
 
 
@@ -245,22 +343,53 @@ class Parser:
         if token.kind == 'NUMBER':
             self.take('NUMBER')
 
-            return Node('number', token.value)
+            return_node =  Node('number', token.value)
 
 
         elif token.kind == 'VARIABLE':
-            self.take('VARIABLE')
+            name = self.take('VARIABLE').value
+            if self.current_token().kind == 'LBRACKET':
+                return_node = self.call_func(name)
 
-            return Node('variable', token.value)
+            else:
+                return_node = Node('variable', token.value)
+
 
         elif token.kind == 'LBRACKET':
             self.take('LBRACKET')
 
-            node = self.expression()
+            return_node = self.expression()
 
             self.take('RBRACKET')
 
-            return node
+
+        elif token.kind == 'LSQUARE':
+            self.take('LSQUARE')
+            array = []
+
+            if self.current_token != 'RSQUARE':
+                array.append(self.expression())
+
+                while self.current_token().kind == 'COMMA':
+                    self.take('COMMA')
+
+                    array.append(self.expression())
+
+            self.take('RSQUARE')
+
+            return_node =  Node('array', '', array)
+
 
         else:
             raise SyntaxError(f'{token.kind} is not a valid token')
+
+        while self.current_token().kind == 'LSQUARE':
+            self.take('LSQUARE')
+            index = self.expression()
+            self.take('RSQUARE')
+
+            return_node = Node('index', '', [return_node, index])
+
+        return return_node
+
+

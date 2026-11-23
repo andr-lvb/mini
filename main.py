@@ -21,15 +21,15 @@ tokens = tokenize(file)
 p = Parser(tokens)
 tree = p.parse()
 print_tree(tree)
-check_variables(tree)
-
-pytone_code = emitter(tree)
-
-output_file = open('output.py', 'w')
-output_file.write(pytone_code)
-output_file.close()
-code = run([executable, 'output.py' ], capture_output=True, text=True)
-print(code.stdout)
-print(pytone_code)
+# check_variables(tree)
+#
+# pytone_code = emitter(tree)
+#
+# output_file = open('output.py', 'w')
+# output_file.write(pytone_code)
+# output_file.close()
+# code = run([executable, 'output.py' ], capture_output=True, text=True)
+# print(code.stdout)
+# print(pytone_code)
 # for token in tokens:
-    # print(token.kind, token.value)
+#     print(token.kind, token.value)
