@@ -1,0 +1,8 @@
+func max(array){
+    let maximum = array[1];
+    repeat (let i = 2; i <= len(array); i = i + 1){
+    if (array[i] < maximum){
+        maximum = array[i];
+    }
+    get maximum;
+}

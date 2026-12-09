@@ -1,9 +1,11 @@
-let x = 10;
-let y = 5;
-func g(n,s){
-let z = n*2;
-get z;
+func max(array){
+    let maximum = array[1];
+    repeat (let i = 2; i <= len(array); i = i + 1){
+        if (array[i] > maximum){
+            maximum = array[i];
+        }
+    }
+    get maximum;
 }
-g(x,3+4);
-
-
+let a = [4, 6, 7, 8];
+print max(a);
