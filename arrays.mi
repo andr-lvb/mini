@@ -1,8 +1,135 @@
 func max(array){
     let maximum = array[1];
     repeat (let i = 2; i <= len(array); i = i + 1){
-    if (array[i] < maximum){
-        maximum = array[i];
+        if (array[i] > maximum){
+            maximum = array[i];
+        }
     }
     get maximum;
+}
+
+func min(array){
+    let minimum = array[1];
+    repeat (let i = 2; i <= len(array); i = i + 1){
+        if (array[i] < minimum){
+            minimum = array[i];
+        }
+    }
+    get minimum;
+}
+
+func sum(array){
+    let total = 0;
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        total = total + array[i];
+    }
+    get total;
+}
+
+func find(array, value){
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        if (array[i] == value){
+            get i;
+        }
+    }
+    get 0;
+}
+
+func count(array, value){
+    let amount = 0;
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        if (array[i] == value){
+            amount = amount + 1;
+        }
+    }
+    get amount;
+}
+
+func swap(array, first, second){
+    let temp = array[first];
+    array[first] = array[second];
+    array[second] = temp;
+}
+
+func fill(array, value){
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        array[i] = value;
+    }
+}
+
+func copy(array){
+    let result = [];
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        add(result, array[i]);
+    }
+    get result;
+}
+
+func clear(array){
+    loop (len(array) > 0){
+        remove(array);
+    }
+}
+
+func sorted(array){
+    let result = copy(array);
+    repeat (let i = 1; i <= len(result); i = i + 1){
+        repeat (let j = 1; j <= len(result) - i; j = j + 1){
+            if (result[j] > result[j + 1]){
+                swap(result, j, j + 1);
+            }
+        }
+    }
+    get result;
+}
+
+
+func contains(array, value){
+    if (find(array, value) /= 0){
+        get 1;
+    }
+    get 0;
+}
+
+func average(array){
+    if (len(array) == 0){
+        get 0;
+    }
+    get sum(array) / len(array);
+}
+
+func lastfind(array, value){
+    let result = 0;
+    repeat (let i = 1; i <= len(array); i = i + 1){
+        if (array[i] == value){
+            result = i;
+        }
+    }
+    get result;
+}
+
+func issorted(array){
+    repeat (let i = 2; i <= len(array); i = i + 1){
+        if (array[i] < array[i - 1]){
+            get 0;
+        }
+    }
+    get 1;
+}
+
+func reverse(array){
+    let left = 1;
+    let right = len(array);
+
+    loop (left < right){
+        swap(array, left, right);
+        left = left + 1;
+        right = right - 1;
+    }
+}
+
+func extend(array, other){
+    repeat (let i = 1; i <= len(other); i = i + 1){
+        add(array, other[i]);
+    }
 }

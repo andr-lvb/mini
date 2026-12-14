@@ -116,10 +116,16 @@ def generator_expression(node):
             expr1 = generator_expression(node.children[0])
             expr2 = generator_expression(node.children[1])
 
-            if node.value != 'also':
-                return f'({expr1} {node.value} {expr2})'
-            else:
+
+            if node.value == 'also':
                 return f'({expr1} and {expr2})'
+
+            elif node.value == '/=':
+                return f'({expr1} != {expr2})'
+
+            else:
+                return f'({expr1} {node.value} {expr2})'
+
 
         # Генерация унарных операций
         if node.kind == 'unary':

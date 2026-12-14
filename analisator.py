@@ -54,7 +54,6 @@ def check_variables(tree):
 
         # Проверка объявления переменной
         if node.kind == 'let':
-            print(node.value, availible_variables, functions)
 
             if node.value in availible_variables or node.value in functions:
                 raise NameError(f'Variable "{node.value}" is already declared')

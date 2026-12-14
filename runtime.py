@@ -13,7 +13,6 @@ def check_index(array, index):
 
     return index - 1
 
-
 def mini_get(array, index):
     python_index = check_index(array, index)
     return array[python_index]
@@ -36,5 +35,3 @@ def mini_remove(array):
         return array.pop()
     else:
         raise IndexError('array is empty')
-
-
